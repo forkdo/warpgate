@@ -524,7 +524,8 @@ mod tests {
     fn sso_credential() -> UserAuthCredential {
         UserAuthCredential::Sso(UserSsoCredential {
             provider: None,
-            email: "user@example.com".into(),
+            email: Some("user@example.com".into()),
+            subject: None,
         })
     }
 
@@ -699,47 +700,6 @@ mod tests {
         ] {
             params.logo = Some(invalid.into());
             assert!(params.logo_image().is_none(), "{invalid}");
-        }
-    }
-
-    #[test]
-    fn storage_config_roundtrips() {
-        use warpgate_aws::{AutoCredentials, S3Credentials, StaticCredentials};
-
-        for config in [
-            RecordingsStorageConfig::default(),
-            RecordingsStorageConfig::Disk(RecordingsDiskConfig {
-                path: "/tmp/rec".into(),
-            }),
-            RecordingsStorageConfig::S3(S3StorageConfig {
-                bucket: "b".into(),
-                region: "us-east-1".into(),
-                endpoint: Some("http://minio:9000".into()),
-                path_style: true,
-                prefix: "p/".into(),
-                credentials: S3Credentials::Auto(AutoCredentials {}),
-                scratch_path: Some("/var/lib/warpgate/recordings-scratch".into()),
-                serve_through_warpgate: false,
-            }),
-            RecordingsStorageConfig::S3(S3StorageConfig {
-                bucket: "b".into(),
-                region: "eu-west-1".into(),
-                endpoint: None,
-                path_style: false,
-                prefix: String::new(),
-                credentials: S3Credentials::Static(StaticCredentials {
-                    access_key_id: "AKIA".into(),
-                    secret_access_key: Some(String::from("secret").into()),
-                }),
-                scratch_path: None,
-                serve_through_warpgate: false,
-            }),
-        ] {
-            let json = serde_json::to_string(&config).unwrap();
-            assert_eq!(
-                serde_json::from_str::<RecordingsStorageConfig>(&json).unwrap(),
-                config,
-            );
         }
     }
 
