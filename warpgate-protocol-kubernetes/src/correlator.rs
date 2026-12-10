@@ -148,7 +148,7 @@ impl KubernetesTargetSession {
         })
     }
 
-    pub fn id(&self) -> TargetSessionId {
+    pub const fn id(&self) -> TargetSessionId {
         self.admitted.id()
     }
 
@@ -162,7 +162,7 @@ impl KubernetesTargetSession {
         if current.id != self.admitted.target().id {
             return Err(WarpgateError::InvalidTarget);
         }
-        SpecificTarget::new(current).map(SessionTarget)
+        SpecificTarget::try_new(current).map(SessionTarget)
     }
 
     /// Runs `write` on the session's API recording, starting one if needed.
@@ -609,9 +609,9 @@ async fn open_session(
     let resolved = match identity {
         // Closing the session cancels a pending web approval.
         KubernetesIdentity::User { user, .. } => closed
-            .run_until_cancelled(authorize_kubernetes_target(
+            .run_until_cancelled(Box::pin(authorize_kubernetes_target(
                 request, &user, target, session_id, services,
-            ))
+            )))
             .await
             .unwrap_or_else(|| Err(unauthorized())),
         // Doesn't block, so closing is only checked around admission below.

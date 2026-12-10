@@ -89,6 +89,7 @@ impl UserAuthCredential {
 }
 
 /// Coerce [] to None
+#[allow(clippy::ref_option)] // serde's skip_serializing_if signature
 fn credential_entry_is_unset(entry: &Option<Vec<CredentialKind>>) -> bool {
     entry.as_ref().is_none_or(Vec::is_empty)
 }
@@ -235,6 +236,12 @@ pub struct AdminRole {
     pub admin_roles_manage: bool,
 
     pub ticket_requests_manage: bool,
+
+    pub gitops_manage: bool,
+
+    pub ssh_keys_create: bool,
+    pub ssh_keys_edit: bool,
+    pub ssh_keys_delete: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema, strum::EnumIter)]
@@ -259,6 +266,10 @@ pub enum AdminPermission {
     ConfigEdit,
     AdminRolesManage,
     TicketRequestsManage,
+    GitopsManage,
+    SshKeysCreate,
+    SshKeysEdit,
+    SshKeysDelete,
 }
 
 impl AdminRole {
@@ -283,6 +294,10 @@ impl AdminRole {
             AdminPermission::ConfigEdit => self.config_edit,
             AdminPermission::AdminRolesManage => self.admin_roles_manage,
             AdminPermission::TicketRequestsManage => self.ticket_requests_manage,
+            AdminPermission::GitopsManage => self.gitops_manage,
+            AdminPermission::SshKeysCreate => self.ssh_keys_create,
+            AdminPermission::SshKeysEdit => self.ssh_keys_edit,
+            AdminPermission::SshKeysDelete => self.ssh_keys_delete,
         }
     }
 }
@@ -381,6 +396,10 @@ mod admin_permission_set_tests {
             config_edit: false,
             admin_roles_manage: false,
             ticket_requests_manage: false,
+            gitops_manage: false,
+            ssh_keys_create: false,
+            ssh_keys_edit: false,
+            ssh_keys_delete: false,
         }
     }
 
